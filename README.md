@@ -9,7 +9,7 @@ It preserves Folia's regional multithreading architecture while presenting Silk 
 Get the latest build from [Releases](https://github.com/tame-gg/Silk/releases). Run `silk-paperclip-<version>.jar`:
 
 ```bash
-java -Xms4G -Xmx4G -jar silk-paperclip-v0.2.7-alpha.jar nogui
+java -Xms4G -Xmx4G -jar silk-paperclip-v0.2.8-alpha.jar nogui
 ```
 
 Each release also ships `silk-patches-<version>.zip` with every patch that release is built from.
@@ -25,7 +25,7 @@ Each release also ships `silk-patches-<version>.zip` with every patch that relea
 
 - Minecraft: `26.3` (the 26.2 line is maintained on the [`dev/26.2`](https://github.com/tame-gg/Silk/tree/dev/26.2) branch)
 - Upstream baseline: Paper `26.3` (`4728a90`) with Folia's region threading ported forward from `ver/26.2.x` (Folia has no 26.3 branch yet; CanvasMC's `dev/26.3` port was used as a reference)
-- Project stage: `v0.2.7-alpha`
+- Project stage: `v0.2.8-alpha`
 - Java toolchain: JDK 25
 - Build system: Gradle + Paperweight patch workflow
 
@@ -100,7 +100,7 @@ reconnects and restarts.
 - [Plugin Compatibility Reports](docs/testing/plugin-compatibility-reports.md)
 - [Benchmarking](docs/benchmarking.md)
 - [Upstream and Attribution](docs/development/upstream.md)
-- [Alpha Release Notes (v0.2.7)](docs/releases/v0.2.7-alpha.md)
+- [Alpha Release Notes (v0.2.7)](docs/releases/v0.2.8-alpha.md)
 - [Alpha Release Notes (v0.2.6)](docs/releases/v0.2.6-alpha.md)
 - [Alpha Release Notes (v0.2.5)](docs/releases/v0.2.5-alpha.md)
 - [Alpha Release Notes (v0.2.4)](docs/releases/v0.2.4-alpha.md)
