@@ -1,6 +1,6 @@
 --- a/paper-api/build.gradle.kts
 +++ b/paper-api/build.gradle.kts
-@@ -5,7 +5,7 @@
+@@ -5,7 +_,7 @@
      `java-library`
      `maven-publish`
      idea
@@ -9,7 +9,7 @@
  }
  
  java {
-@@ -17,10 +17,10 @@
+@@ -17,10 +_,10 @@
      JavadocTag("apiNote", "a", "API Note:"),
  )
  
@@ -24,7 +24,7 @@
  
  val annotationsVersion = "26.1.0"
  val adventureVersion = "5.2.0"
-@@ -103,10 +103,10 @@
+@@ -103,10 +_,10 @@
      testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.0.3")
  
      // checkstyle
@@ -37,7 +37,7 @@
  idea {
      module {
          generatedSourceDirs.add(generatedDir.toFile())
-@@ -116,8 +116,20 @@
+@@ -116,6 +_,18 @@
      main {
          java {
              srcDir(generatedDir)
@@ -45,20 +45,18 @@
 +        }
 +        resources {
 +            srcDir(file("../paper-api/src/main/resources"))
-         }
-     }
++        }
++    }
 +    test {
 +        java {
 +            srcDir(file("../paper-api/src/test/java"))
 +        }
 +        resources {
 +            srcDir(file("../paper-api/src/test/resources"))
-+        }
-+    }
+         }
+     }
  }
- 
- val outgoingVariants = arrayOf("runtimeElements", "apiElements", "sourcesElements", "javadocElements")
-@@ -198,7 +210,7 @@
+@@ -198,7 +_,7 @@
  
  tasks.withType<Javadoc>().configureEach {
      val options = options as StandardJavadocDocletOptions
@@ -67,7 +65,7 @@
      options.use()
      options.isDocFilesSubDirs = true
      options.links(
-@@ -225,11 +237,11 @@
+@@ -225,11 +_,11 @@
      }
  
      // workaround for https://github.com/gradle/gradle/issues/4046

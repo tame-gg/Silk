@@ -261,7 +261,7 @@ index 0000000000000000000000000000000000000000..7a2406d242d0a9292207f21298b2f6aa
 +}
 \ No newline at end of file
 diff --git a/net/minecraft/commands/Commands.java b/net/minecraft/commands/Commands.java
-index f7c6ee5189c4f7658a34c15d96c03ae57a9cdab1..caaa2b3ead93445ae48e3138f5dd50a041108ed7 100644
+index b609b9330570450da8d7b9823de4b0715ab6f8eb..27350f213bc6026eb818bd8ff6d221b30db6c3e4 100644
 --- a/net/minecraft/commands/Commands.java
 +++ b/net/minecraft/commands/Commands.java
 @@ -265,7 +265,7 @@ public class Commands {
@@ -287,7 +287,7 @@ index c344460e94db6680126bdc22b83d5edb5e6f4a7f..b67fe786601a4352e650954048f5bdf7
          this.uncachedBiomeResolver = this.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(this.getChunkSource().randomState());
          //this.updateSkyBrightness(); // Folia - region threading - delay until first tick
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index 8ed1e207bb39afa40636b695e67aad91587ca7d5..77e27ec71abb98e7d050915c70448826cb000b2b 100644
+index b97175af93f660babbf5edad1d444d9f1dfee49b..a0e1bc4252ede81b6c087678f5e07ee6e3a7e7f0 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
 @@ -279,6 +279,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
@@ -342,7 +342,7 @@ index 8ed1e207bb39afa40636b695e67aad91587ca7d5..77e27ec71abb98e7d050915c70448826
                      // finished now, pass the location on
                      spawnPosComplete.complete(
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 92ce66dbcd6e9fc7cf6c3e2eea198c03005d70a8..2fb580551d0e259cc84140b3d8eb38a91ddad7a4 100644
+index 0005c92e12c0a93b5d016110342b8a60dbc39e21..1f87814884a47eb83a9807216974b1a3ce53b693 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
 @@ -4628,7 +4628,9 @@ public abstract class Entity

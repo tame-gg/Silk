@@ -417,10 +417,10 @@ index 0000000000000000000000000000000000000000..48223704c769b1920e5b7ad444f0ffea
 +    ) {}
 +}
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java b/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
-index 9146c313ed54759a0b9251f99ff502357a5378e4..f28fecf17b63dd6adb8f5e519a50605b06e8124d 100644
+index 08d73b6d04d8e1decb79227dfa231c8875f64263..b944f8a465af5417d64b749096c74fbbcc000ca3 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
-@@ -1565,6 +1565,7 @@ public final class ChunkHolderManager {
+@@ -1588,6 +1588,7 @@ public final class ChunkHolderManager {
      }
  
      public boolean processTicketUpdates() {
@@ -428,7 +428,7 @@ index 9146c313ed54759a0b9251f99ff502357a5378e4..f28fecf17b63dd6adb8f5e519a50605b
          if (BLOCK_TICKET_UPDATES.get() == Boolean.TRUE) {
              throw new IllegalStateException("Cannot update ticket level while unloading chunks or updating entity manager");
          }
-@@ -1602,6 +1603,7 @@ public final class ChunkHolderManager {
+@@ -1625,6 +1626,7 @@ public final class ChunkHolderManager {
          }
  
          return ret;
@@ -958,7 +958,7 @@ index b5fdaf806f2672c63e78ad37a0c938343cf8fda6..404cef1cde2318bee576ab4b77cebb4d
          //this.playerList.tick(); // Folia - region threading
          profiler.popPush("debugSubscribers");
 diff --git a/net/minecraft/server/level/ChunkMap.java b/net/minecraft/server/level/ChunkMap.java
-index 1ae068e4a152132f81fc85d24877f759bc2ac63d..ebef120b7757ecd1d031e3c3cd7539e1aec28f49 100644
+index 3a8ea4f59dc93d26ae335b6a9883b97355888cff..75cf2eead1d960cd94f13f692992dab04f2e2884 100644
 --- a/net/minecraft/server/level/ChunkMap.java
 +++ b/net/minecraft/server/level/ChunkMap.java
 @@ -399,12 +399,17 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
@@ -979,7 +979,7 @@ index 1ae068e4a152132f81fc85d24877f759bc2ac63d..ebef120b7757ecd1d031e3c3cd7539e1
          }
  
          profiler.pop();
-@@ -1053,6 +1058,11 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+@@ -1087,6 +1092,11 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
      // Folia - region threading - tracker entity list moved to RegionizedWorldData
  
      private void newTrackerTick() {
@@ -991,7 +991,7 @@ index 1ae068e4a152132f81fc85d24877f759bc2ac63d..ebef120b7757ecd1d031e3c3cd7539e1
          // Folia start - region threading
          final io.papermc.paper.threadedregions.RegionizedWorldData worldData = this.level.getCurrentWorldData();
          final ca.spottedleaf.moonrise.common.misc.NearbyPlayers nearbyPlayers = this.level.moonrise$getNearbyPlayers();
-@@ -1061,7 +1071,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+@@ -1095,7 +1105,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
          try {
              final ca.spottedleaf.moonrise.common.list.ReferenceList<net.minecraft.world.entity.Entity> trackerEntities = worldData.trackerEntities; // Folia - region threading
              final Entity[] trackerEntitiesRaw = trackerEntities.getRawDataUnchecked();
@@ -1000,7 +1000,7 @@ index 1ae068e4a152132f81fc85d24877f759bc2ac63d..ebef120b7757ecd1d031e3c3cd7539e1
                  final Entity entity = trackerEntitiesRaw[i];
                  final ChunkMap.TrackedEntity tracker = ((ca.spottedleaf.moonrise.patches.entity_tracker.EntityTrackerEntity)entity).moonrise$getTrackedEntity();
                  if (tracker == null) {
-@@ -1076,6 +1086,8 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+@@ -1110,6 +1120,8 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
          } finally {
              worldData.iteratingTrackerEntities = false; // Folia - region threading
          }
@@ -1010,7 +1010,7 @@ index 1ae068e4a152132f81fc85d24877f759bc2ac63d..ebef120b7757ecd1d031e3c3cd7539e1
      // Paper end - optimise entity tracker
  
 diff --git a/net/minecraft/server/level/ServerChunkCache.java b/net/minecraft/server/level/ServerChunkCache.java
-index 9d89dd8c1c7095821178f514e28313669ce564d2..db7dc7d7506acfba0fa2f992d35faa0e4459dd2c 100644
+index c529b40a05e2e360fb56313536fc686e3cd02510..b582209d5a6366fcc000e46aa7f6212a606d52a1 100644
 --- a/net/minecraft/server/level/ServerChunkCache.java
 +++ b/net/minecraft/server/level/ServerChunkCache.java
 @@ -167,6 +167,8 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
@@ -1039,7 +1039,7 @@ index 9d89dd8c1c7095821178f514e28313669ce564d2..db7dc7d7506acfba0fa2f992d35faa0e
      }
      // Paper end - chunk tick iteration optimisations
  
-@@ -490,17 +493,24 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -502,17 +505,24 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
  
      @Override
      public void tick(final BooleanSupplier haveTime, final boolean tickChunks) {
@@ -1064,7 +1064,7 @@ index 9d89dd8c1c7095821178f514e28313669ce564d2..db7dc7d7506acfba0fa2f992d35faa0e
              this.chunkMap.tick();
          }
  
-@@ -511,6 +521,7 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -523,6 +533,7 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
      }
  
      private void tickChunks() {
@@ -1072,7 +1072,7 @@ index 9d89dd8c1c7095821178f514e28313669ce564d2..db7dc7d7506acfba0fa2f992d35faa0e
          if (!this.level.isDebug()) {
              ProfilerFiller profiler = Profiler.get();
              profiler.push("pollingChunks");
-@@ -520,7 +531,9 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -532,7 +543,9 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
                  profiler.pop();
              }
  
@@ -1082,7 +1082,7 @@ index 9d89dd8c1c7095821178f514e28313669ce564d2..db7dc7d7506acfba0fa2f992d35faa0e
              profiler.pop();
          }
      }
-@@ -542,10 +555,12 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -554,10 +567,12 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
  
      private void tickChunks(final ProfilerFiller profiler) {
          io.papermc.paper.threadedregions.RegionizedWorldData regionizedWorldData = this.level.getCurrentWorldData(); // Folia - region threading
@@ -1095,7 +1095,7 @@ index 9d89dd8c1c7095821178f514e28313669ce564d2..db7dc7d7506acfba0fa2f992d35faa0e
          if ((this.spawnFriendlies || this.spawnEnemies) && this.level.paperConfig().entities.spawning.perPlayerMobSpawns) { // don't count mobs when animals and monsters are disabled
              // re-set mob counts
              for (ServerPlayer player : this.level.getLocalPlayers()) { // Folia - region threading
-@@ -565,6 +580,7 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -577,6 +592,7 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
          } else {
              spawnCookie = NaturalSpawner.createState(chunkCount, this.level, this::getFullChunk, !this.level.paperConfig().entities.spawning.perPlayerMobSpawns ? new LocalMobCapCalculator(this.chunkMap) : null, false);
          }
@@ -1103,7 +1103,7 @@ index 9d89dd8c1c7095821178f514e28313669ce564d2..db7dc7d7506acfba0fa2f992d35faa0e
          // Paper end - Optional per player mob spawns
          regionizedWorldData.lastSpawnState = spawnCookie; // Folia - region threading
          boolean doMobSpawning = this.level.getGameRules().get(GameRules.SPAWN_MOBS) && !this.level.getLocalPlayers().isEmpty(); // CraftBukkit // Folia - region threading
-@@ -589,7 +605,9 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -601,7 +617,9 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
  
          try {
              profiler.popPush("filteringSpawningChunks");
@@ -1113,7 +1113,7 @@ index 9d89dd8c1c7095821178f514e28313669ce564d2..db7dc7d7506acfba0fa2f992d35faa0e
              profiler.popPush("shuffleSpawningChunks");
              // Paper start - chunk tick iteration optimisation
              this.shuffleRandom.setSeed(this.level.getRandom().nextLong());
-@@ -597,9 +615,12 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -609,9 +627,12 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
              // Paper end - chunk tick iteration optimisation
              profiler.popPush("tickSpawningChunks");
  
@@ -1126,7 +1126,7 @@ index 9d89dd8c1c7095821178f514e28313669ce564d2..db7dc7d7506acfba0fa2f992d35faa0e
          } finally {
              spawningChunks.clear();
          }
-@@ -608,7 +629,9 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -620,7 +641,9 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
          this.iterateTickingChunksFaster(); // Paper - chunk tick iteration optimizations
          if (doMobSpawning) {
              profiler.popPush("customSpawners");

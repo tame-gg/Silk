@@ -93,7 +93,7 @@ index ea60c06382bf3182e096a0e6c6195e2b8aeda9f6..9439c400c97a216ff6aa06cdacc99fd7
      }
  }
 diff --git a/net/minecraft/commands/Commands.java b/net/minecraft/commands/Commands.java
-index d8b230d1ff25cd7f1d244c1e00205c20b32e0cd8..fe642ed5d704609de40e0df77a894a76440bee2d 100644
+index f7539ebd927fcc52e48f7d54faa9e93a118f1789..dd3be6c612d8705808f4e4a1553c3195f17f8d78 100644
 --- a/net/minecraft/commands/Commands.java
 +++ b/net/minecraft/commands/Commands.java
 @@ -200,7 +200,7 @@ public class Commands {
