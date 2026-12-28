@@ -1,6 +1,15 @@
 --- a/paper-server/build.gradle.kts
 +++ b/paper-server/build.gradle.kts
-@@ -20,8 +_,21 @@
+@@ -9,7 +_,7 @@
+     `maven-publish`
+     idea
+     id("io.papermc.paperweight.core")
+-    id("io.papermc.paperweight.paper-checkstyle")
++    // id("io.papermc.paperweight.paper-checkstyle")
+     id("io.papermc.fill.gradle") version "1.0.14"
+     id("xyz.jpenilla.run-paper") version "3.2.0" apply false
+ }
+@@ -23,16 +_,29 @@
  
  paperweight {
      minecraftVersion = providers.gradleProperty("mcVersion")
@@ -19,17 +28,27 @@
 +    activeFork = fork
 +
 +
-     updatingMinecraft {
-         //oldPaperCommit = "e5fe71723e2ffde7cc9fafc085ac3bb73e63175e"
-     }
-@@ -86,7 +_,19 @@
+     //updatingMinecraft {
+     //    oldPaperCommit = "26e0e6344fe7625e70cdf32b89e7aea11d6fb3b2"
+     //}
+ }
+ 
+-paperCheckstyle {
+-    directoriesToSkipFile = layout.projectDirectory.file(".checkstyle/ignored_directories.txt")
+-}
++// paperCheckstyle {
++//     directoriesToSkipFile = layout.projectDirectory.file(".checkstyle/ignored_directories.txt")
++// }
+ 
+ tasks.generateDevelopmentBundle {
+     libraryRepositories.addAll(
+@@ -93,6 +_,16 @@
      }
  }
  
--val log4jPlugins = sourceSets.create("log4jPlugins")
 +sourceSets {
 +    main {
-+        java { srcDir("../paper-server/src/main/java"); srcDir("../paper-server/src/generated/java") }
++        java { srcDir("../paper-server/src/main/java") }
 +        resources { srcDir("../paper-server/src/main/resources") }
 +    }
 +    test {
@@ -37,27 +56,25 @@
 +        resources { srcDir("../paper-server/src/test/resources") }
 +    }
 +}
-+val log4jPlugins = sourceSets.create("log4jPlugins") {
-+    java { srcDir("../paper-server/src/log4jPlugins/java") }
-+}
- configurations.named(log4jPlugins.compileClasspathConfigurationName) {
-     extendsFrom(configurations.compileClasspath.get())
- }
-@@ -109,11 +_,12 @@
+ 
+ configurations.consumable("runtimeConfiguration") {
+     attributes.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+@@ -111,12 +_,13 @@
  }
  
  dependencies {
 -    implementation(project(":paper-api"))
 +    implementation(project(":silkmc-api"))
-     implementation(platform("ca.spottedleaf.leafpile:bom:1.2.4"))
+     implementation(platform("ca.spottedleaf.leafpile:bom:1.3.3"))
      implementation("ca.spottedleaf.leafpile:common")
      implementation("ca.spottedleaf.leafpile:concurrentutil")
      implementation("ca.spottedleaf.leafpile:converter")
+     implementation("ca.spottedleaf.leafpile:ioutil")
 +    implementation("ca.spottedleaf.leafpile:profiler") // Folia - region profiler
-     implementation("org.jline:jline-terminal-ffm:4.4.6")
-     implementation("net.minecrell:terminalconsoleappender:1.3.0")
-     implementation("net.kyori:adventure-text-serializer-ansi")
-@@ -173,14 +_,14 @@
+     implementation("org.jline:jline-terminal-ffm:4.7.1")
+     implementation(platform("io.papermc.pearl:pearl-bom:0.0.2"))
+     implementation("io.papermc.pearl:pearl-console-log4j")
+@@ -166,14 +_,14 @@
          val gitBranch = git.exec(providers, "rev-parse", "--abbrev-ref", "HEAD").get().trim()
          attributes(
              "Main-Class" to "org.bukkit.craftbukkit.Main",
@@ -77,7 +94,16 @@
              "Build-Number" to (build ?: ""),
              "Build-Time" to buildTime.toString(),
              "Git-Branch" to gitBranch,
-@@ -330,7 +_,7 @@
+@@ -228,7 +_,7 @@
+     )
+ }
+ 
+-val generatedDir: java.nio.file.Path = layout.projectDirectory.dir("src/generated/java").asFile.toPath()
++val generatedDir: java.nio.file.Path = layout.projectDirectory.dir("../paper-server/src/generated/java").asFile.toPath()
+ idea {
+     module {
+         generatedSourceDirs.add(generatedDir.toFile())
+@@ -302,7 +_,7 @@
  }
  
  fill {

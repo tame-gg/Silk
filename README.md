@@ -23,8 +23,8 @@ Each release also ships `silk-patches-<version>.zip` with every patch that relea
 
 ## Current state
 
-- Minecraft: `26.3` (the 26.2 line is maintained on the [`dev/26.2`](https://github.com/tame-gg/Silk/tree/dev/26.2) branch)
-- Upstream baseline: Paper `26.3` (`4728a90`) with Folia's region threading ported forward from `ver/26.2.x` (Folia has no 26.3 branch yet; CanvasMC's `dev/26.3` port was used as a reference)
+- Minecraft: `26.4.1` (the 26.2 line is maintained on the [`dev/26.2`](https://github.com/tame-gg/Silk/tree/dev/26.2) branch)
+- Upstream baseline: Paper `26.4.1` (`2f41c8a`, beta) with Folia's region threading ported forward (Folia has not released 26.4 yet; its open [26.4 pull request](https://github.com/PaperMC/Folia/pull/557) was used as a reference)
 - Project stage: `v0.2.8-alpha`
 - Java toolchain: JDK 25
 - Build system: Gradle + Paperweight patch workflow
@@ -53,7 +53,7 @@ $env:Path="$env:JAVA_HOME\bin;$env:Path"
 Use the runnable Paperclip-style server jar for local testing. Local builds keep the internal `silkmc-*` module names; release assets are renamed to `silk-*`.
 
 ```powershell
-java -Xms4G -Xmx4G -jar .\silkmc-server\build\libs\silkmc-paperclip-26.3.local-SNAPSHOT.jar nogui
+java -Xms4G -Xmx4G -jar .\silkmc-server\build\libs\silkmc-paperclip-26.4.1.local-SNAPSHOT.jar nogui
 ```
 
 The plain `silkmc-server` jar is a module artifact and is not intended to be launched standalone.

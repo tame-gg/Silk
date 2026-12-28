@@ -5,10 +5,10 @@ Subject: [PATCH] Restore Bukkit scoreboard API under region threading
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-index d0a08bea2ee242f915974a224c392dc7369d3996..62508aff30d87e8172dc08c159e6a536087cf81c 100644
+index fb6f847a6e08c1cbe4ff2baab54ae15673a48861..15b32052ce805335b3fce35a9d5a858362115b33 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-@@ -251,7 +251,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -250,7 +250,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
      private CraftWorldBorder clientWorldBorder = null;
      private BorderChangeListener clientWorldBorderListener = this.createWorldBorderListener();
      private long lastSaveTime; // Paper - getLastPlayed replacement API

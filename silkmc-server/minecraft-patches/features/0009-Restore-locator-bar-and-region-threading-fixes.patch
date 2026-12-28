@@ -261,36 +261,36 @@ index 0000000000000000000000000000000000000000..7a2406d242d0a9292207f21298b2f6aa
 +}
 \ No newline at end of file
 diff --git a/net/minecraft/commands/Commands.java b/net/minecraft/commands/Commands.java
-index b609b9330570450da8d7b9823de4b0715ab6f8eb..27350f213bc6026eb818bd8ff6d221b30db6c3e4 100644
+index 5cf383c6e2a44382acb829b6a94f76a2a4ae08cb..4b80515f66d9b73dfb707074e4bc3ed018a33772 100644
 --- a/net/minecraft/commands/Commands.java
 +++ b/net/minecraft/commands/Commands.java
-@@ -265,7 +265,7 @@ public class Commands {
-         TimeCommand.register(this.dispatcher, context);
-         TitleCommand.register(this.dispatcher, context);
-         //TriggerCommand.register(this.dispatcher); // Folia - region threading - TODO later
--        //WaypointCommand.register(this.dispatcher, context); // Folia - region threading - TODO later
-+        WaypointCommand.register(this.dispatcher, context);
-         WeatherCommand.register(this.dispatcher);
-         WorldBorderCommand.register(this.dispatcher);
+@@ -250,7 +250,7 @@ public class Commands {
+         TimeCommand.register(dispatcher);
+         TitleCommand.register(dispatcher);
+         //TriggerCommand.register(dispatcher); // Folia - region threading - TODO later
+-        //WaypointCommand.register(dispatcher); // Folia - region threading - TODO later
++        WaypointCommand.register(dispatcher);
+         WeatherCommand.register(dispatcher);
+         WorldBorderCommand.register(dispatcher);
          if (JvmProfiler.INSTANCE.isAvailable()) {
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index c344460e94db6680126bdc22b83d5edb5e6f4a7f..b67fe786601a4352e650954048f5bdf72632f047 100644
+index 85d1e115167db64fa3b415db9078c9a04dea88cc..7cb3bb28a1b0a4db535435595b11ec7fbde7e3a2 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -685,7 +685,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -683,7 +683,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
  
          this.sleepStatus = new SleepStatus();
          this.gameEventDispatcher = new GameEventDispatcher(this);
 -        this.waypointManager = new ServerWaypointManager(this); // Paper - optimize ServerWaypointManager with locator bar disabled
 +        this.waypointManager = new gg.tame.silkmc.server.waypoints.RegionThreadingWaypointManager(this); // Paper - optimize ServerWaypointManager with locator bar disabled // SilkMC - region threading
          this.environmentAttributes = EnvironmentAttributeSystem.builder().addDefaultLayers(this).build();
-         this.uncachedBiomeResolver = this.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(this.getChunkSource().randomState());
-         //this.updateSkyBrightness(); // Folia - region threading - delay until first tick
+         this.uncachedBiomeResolver = new BiomeManager(
+             this.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(this.getChunkSource().randomState()), BiomeManager.obfuscateSeed(seed)
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index b97175af93f660babbf5edad1d444d9f1dfee49b..a0e1bc4252ede81b6c087678f5e07ee6e3a7e7f0 100644
+index 5c9ea923d1d4f97e7bcc860cfb12cfa16533b501..3d61e70d2185fe13d4d809ca779c19d45f63dc1b 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
-@@ -279,6 +279,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -283,6 +283,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
      private @Nullable BlockPos raidOmenPosition;
      private Vec3 lastKnownClientMovement = Vec3.ZERO;
      private Input lastClientInput = Input.EMPTY;
@@ -298,7 +298,7 @@ index b97175af93f660babbf5edad1d444d9f1dfee49b..a0e1bc4252ede81b6c087678f5e07ee6
      private final Set<ThrownEnderpearl> enderPearls = new HashSet<>();
      private boolean postEffectsDirty = true;
      private long timeEntitySatOnShoulder;
-@@ -1668,7 +1669,15 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -1733,7 +1734,15 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
              Runnable consumeAnchorCharge = null; // Paper - Fix SPIGOT-5989 (don't use charge until after respawn event)
              Optional<Vec3> standUpPosition = RespawnAnchorBlock.findStandUpPosition(EntityTypes.PLAYER, level, pos);
              if (!forced && consumeSpawnBlock && standUpPosition.isPresent()) {
@@ -315,7 +315,7 @@ index b97175af93f660babbf5edad1d444d9f1dfee49b..a0e1bc4252ede81b6c087678f5e07ee6
              }
              final Runnable finalConsumeAnchorCharge = consumeAnchorCharge; // Paper - Fix SPIGOT-5989
  
-@@ -1760,6 +1769,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -1825,6 +1834,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
          ca.spottedleaf.concurrentutil.completable.CallbackCompletable<org.bukkit.Location> spawnPosComplete =
              new ca.spottedleaf.concurrentutil.completable.CallbackCompletable<>();
          boolean[] usedRespawnAnchor = new boolean[1];
@@ -323,7 +323,7 @@ index b97175af93f660babbf5edad1d444d9f1dfee49b..a0e1bc4252ede81b6c087678f5e07ee6
  
          // set up post spawn location logic
          spawnPosComplete.addWaiter((spawnLoc, throwable) -> {
-@@ -1788,6 +1798,9 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -1853,6 +1863,9 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
                                  1.0F, 1.0F, ServerPlayer.this.level().getRandom().nextLong()
                              )
                          );
@@ -333,7 +333,7 @@ index b97175af93f660babbf5edad1d444d9f1dfee49b..a0e1bc4252ede81b6c087678f5e07ee6
                      }
                      ServerPlayer.this.connection.restartClientLoadTimerAfterRespawn();
                      // now the respawn logic is complete
-@@ -1830,6 +1843,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -1895,6 +1908,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
                      boolean isRespawnAnchor = respawnWorld.getBlockState(respawnConfig.respawnData.pos()).is(net.minecraft.world.level.block.Blocks.RESPAWN_ANCHOR);
                      boolean isBed = respawnWorld.getBlockState(respawnConfig.respawnData.pos()).is(net.minecraft.tags.BlockTags.BEDS);
                      usedRespawnAnchor[0] = !alive && isRespawnAnchor;
@@ -342,10 +342,10 @@ index b97175af93f660babbf5edad1d444d9f1dfee49b..a0e1bc4252ede81b6c087678f5e07ee6
                      // finished now, pass the location on
                      spawnPosComplete.complete(
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 0005c92e12c0a93b5d016110342b8a60dbc39e21..1f87814884a47eb83a9807216974b1a3ce53b693 100644
+index 375ab1359182a715ceb74fd3bb086824471ca11d..4b3289f5a327239d06492916a6b31fd385f99a46 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -4628,7 +4628,9 @@ public abstract class Entity
+@@ -4640,7 +4640,9 @@ public abstract class Entity
              }
  
              for (EntityTreeNode entity : passengerTree.getFullTree()) {

@@ -77,13 +77,13 @@ relative to the parent, exactly similar to the D field of Timers,
 where Y is the total number of times the counter is invoked.
 
 diff --git a/src/main/java/io/papermc/paper/command/PaperCommands.java b/src/main/java/io/papermc/paper/command/PaperCommands.java
-index 8b16c4cb14bba1d6f1af6a49aece5706db256998..b9b24575d7c12e7859fdf49a2c71d2b2d9f0b439 100644
+index 62368318740db7b104ea95617747f8797ce0868e..2f2a2e42be4a5831bad2cbb9241d2a5ffb269e8c 100644
 --- a/src/main/java/io/papermc/paper/command/PaperCommands.java
 +++ b/src/main/java/io/papermc/paper/command/PaperCommands.java
-@@ -24,6 +24,7 @@ public final class PaperCommands {
-     public static void registerCommands(final MinecraftServer server) {
+@@ -27,6 +27,7 @@ public final class PaperCommands {
          COMMANDS.put("paper", new PaperCommand("paper"));
          COMMANDS.put("tps", new io.papermc.paper.threadedregions.commands.CommandServerHealth()); // Folia - region threading
+         //COMMANDS.put("restart", new RestartCommand("restart")); // from spigot // Folia - region threading
 +        COMMANDS.put("profiler", new io.papermc.paper.threadedregions.commands.CommandProfiler()); // Folia - region threading - profiler
  
          COMMANDS.forEach((s, command) -> {

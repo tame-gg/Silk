@@ -176,7 +176,7 @@ index 455e8c24d98fcd0ae0a349737a0e709a05ed9170..4d4f4a6cc24a879f83bb644849296722
  
      private void handlePluginException(String msg, Throwable ex, Plugin plugin) {
 diff --git a/src/main/java/io/papermc/paper/plugin/provider/configuration/PaperPluginMeta.java b/src/main/java/io/papermc/paper/plugin/provider/configuration/PaperPluginMeta.java
-index fb7c6621e2805f4339c255f6c2e02c55ff4c502e..f3aa71868fc3b90cef4b7cf34a5f5764036a857f 100644
+index 096e791aedbc3823ee6501bb3d43033213e573af..fbe8b731cbfb075da693457aed0317eaf4447899 100644
 --- a/src/main/java/io/papermc/paper/plugin/provider/configuration/PaperPluginMeta.java
 +++ b/src/main/java/io/papermc/paper/plugin/provider/configuration/PaperPluginMeta.java
 @@ -65,6 +65,7 @@ public class PaperPluginMeta implements PluginMeta {
@@ -218,7 +218,7 @@ index 6369b13e1fcdbdb25dd9d6e4d3bffdedbee4f739..a31c4f72a2a02a812559372efda04a11
          Logger jul = PaperPluginLogger.getLogger(configuration);
          ComponentLogger logger = ComponentLogger.logger(jul.getName());
 diff --git a/src/main/java/io/papermc/paper/plugin/provider/type/spigot/SpigotPluginProviderFactory.java b/src/main/java/io/papermc/paper/plugin/provider/type/spigot/SpigotPluginProviderFactory.java
-index 6ef0042a355c65262bdb89dcf151bd644653216d..9f44122eb545cac85e51c8e107bada00b0e5ac23 100644
+index eb21c8917c457f97949c592ed168a8ca51dc1a69..8bd576050134425a50cc8ef6e6d4b1f238f7dc99 100644
 --- a/src/main/java/io/papermc/paper/plugin/provider/type/spigot/SpigotPluginProviderFactory.java
 +++ b/src/main/java/io/papermc/paper/plugin/provider/type/spigot/SpigotPluginProviderFactory.java
 @@ -27,9 +27,9 @@ class SpigotPluginProviderFactory implements PluginTypeFactory<SpigotPluginProvi
@@ -235,7 +235,7 @@ index 6ef0042a355c65262bdb89dcf151bd644653216d..9f44122eb545cac85e51c8e107bada00
          // Copied from SimplePluginManager#loadPlugins
          // Spigot doesn't validate the name when the config is created, and instead when the plugin is loaded.
 diff --git a/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaAsyncScheduler.java b/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaAsyncScheduler.java
-index a1c153650b9146a245bf61ed3e89d407065da077..c5761b3bfba619dcb4a3f49779ba4072d2d84bdf 100644
+index 34add668cbc1d3a43d973b65f33988c58142fff0..b6ba493f8bd2af37a5bc86dd156438e0991da460 100644
 --- a/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaAsyncScheduler.java
 +++ b/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaAsyncScheduler.java
 @@ -1,6 +1,7 @@
@@ -281,7 +281,7 @@ index a1c153650b9146a245bf61ed3e89d407065da077..c5761b3bfba619dcb4a3f49779ba4072
              } finally {
                  boolean removeFromTasks = false;
 diff --git a/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaGlobalRegionScheduler.java b/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaGlobalRegionScheduler.java
-index 14ffbcb66006878eacf310547dad53718f8308eb..55cb7c6ebdf3b0beb7849a8239676757895c78ea 100644
+index 922d82af5289db65f562da82eb51c0a4eb7a3107..fd41187a8d6fb7a33b205bf5192d3df0f96629df 100644
 --- a/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaGlobalRegionScheduler.java
 +++ b/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaGlobalRegionScheduler.java
 @@ -1,6 +1,7 @@
@@ -309,26 +309,27 @@ index 14ffbcb66006878eacf310547dad53718f8308eb..55cb7c6ebdf3b0beb7849a8239676757
              } finally {
                  boolean reschedule = false;
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
-index ad1b230961a9187df749bc3e82a1feb6722dc82d..6e62bc3af1f6cbd04eb38df3d2374d2342def30e 100644
+index 26d263c67accfbe515a384737fbe5a4c74ca6427..f3d52965150091ff58d3c5aa7f0f485c773d3e89 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
-@@ -316,35 +316,21 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+@@ -327,49 +327,21 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
  
-     protected boolean teleport0(Location location, TeleportCause cause, TeleportFlag... flags) {
+     protected boolean teleport0(final Location location, final TeleportCause cause, final TeleportFlag... flags) {
          // Folia start - region threading
 -        if (true) {
 -            throw new UnsupportedOperationException("Must use teleportAsync while in region threading");
 -        }
 -        // Folia end - region threading
--        Entity entity = this.getHandle();
+-        final Entity entity = this.getHandle();
 -        if (!entity.isAlive() || !entity.valid) {
 -            return false;
 -        }
 -
+-        final ServerLevel level = ((CraftWorld) location.getWorld()).getHandle();
 -        final Set<net.minecraft.world.entity.Relative> relativeFlags = EnumSet.noneOf(net.minecraft.world.entity.Relative.class);
 -        for (final TeleportFlag flag : flags) {
 -            if (flag instanceof TeleportFlag.Relative relativeFlag) {
--                relativeFlags.add(deltaRelativeToNMS(relativeFlag));
+-                relativeFlags.add(relativeToNMS(relativeFlag));
 +        // SilkMC start - compatibility bridge for legacy sync teleport
 +        try {
 +            java.util.concurrent.CompletableFuture<Boolean> future = this.teleportAsync(location, cause, flags);
@@ -343,9 +344,22 @@ index ad1b230961a9187df749bc3e82a1feb6722dc82d..6e62bc3af1f6cbd04eb38df3d2374d23
 +            return false;
          }
 -
--        return this.entity.teleport(new TeleportTransition(
--            ((CraftWorld) location.getWorld()).getHandle(),
--            CraftLocation.toVec3(location),
+-        // 1. Relative position teleports are meaningless across dimensions.
+-        // 2. Teleporting non-player passenger entities first dismounts them, possibly into a location which would alter the offset.
+-        if (level != entity.level() || (entity.isPassenger() && !(entity instanceof ServerPlayer))) {
+-            relativeFlags.removeAll(net.minecraft.world.entity.Relative.position(true, true, true));
+-        }
+-
+-        final Vec3 target = CraftLocation.toVec3(location);
+-        final Vec3 position = new Vec3(
+-            relativeFlags.contains(net.minecraft.world.entity.Relative.X) ? target.x - entity.getX() : target.x,
+-            relativeFlags.contains(net.minecraft.world.entity.Relative.Y) ? target.y - entity.getY() : target.y,
+-            relativeFlags.contains(net.minecraft.world.entity.Relative.Z) ? target.z - entity.getZ() : target.z
+-        );
+-
+-        return entity.teleport(new TeleportTransition(
+-            level,
+-            position,
 -            Vec3.ZERO,
 -            location.getYaw(),
 -            location.getPitch(),
@@ -360,12 +374,12 @@ index ad1b230961a9187df749bc3e82a1feb6722dc82d..6e62bc3af1f6cbd04eb38df3d2374d23
 +        // Folia end - region threading
      }
  
-     public static net.minecraft.world.entity.Relative deltaRelativeToNMS(TeleportFlag.Relative apiFlag) {
+     public static net.minecraft.world.entity.Relative relativeToNMS(final TeleportFlag.Relative apiFlag) {
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-index aba936a53de0b083b8cc6da3a90149a549621708..d0a08bea2ee242f915974a224c392dc7369d3996 100644
+index 8bb8e484823917bd14d581e19aaa8f4bf62f5b30..fb6f847a6e08c1cbe4ff2baab54ae15673a48861 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-@@ -1339,20 +1339,20 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -1342,20 +1342,20 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
      @Override
      protected boolean teleport0(Location location, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause cause, io.papermc.paper.entity.TeleportFlag... flags) {
          // Folia start - region threading

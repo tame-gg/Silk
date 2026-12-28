@@ -5,7 +5,7 @@ Subject: [PATCH] SilkMC operator command
 
 
 diff --git a/src/main/java/io/papermc/paper/command/PaperCommands.java b/src/main/java/io/papermc/paper/command/PaperCommands.java
-index b9b24575d7c12e7859fdf49a2c71d2b2d9f0b439..c35bf2f524e552c31b5e1a4007a69a979524c492 100644
+index 2f2a2e42be4a5831bad2cbb9241d2a5ffb269e8c..ee4ffad4e9493cb9ba0539bb778f77876a142d84 100644
 --- a/src/main/java/io/papermc/paper/command/PaperCommands.java
 +++ b/src/main/java/io/papermc/paper/command/PaperCommands.java
 @@ -1,6 +1,10 @@
@@ -19,9 +19,9 @@ index b9b24575d7c12e7859fdf49a2c71d2b2d9f0b439..c35bf2f524e552c31b5e1a4007a69a97
  import io.papermc.paper.command.brigadier.CommandRegistrationFlag;
  import io.papermc.paper.command.brigadier.CommandSourceStack;
  import net.minecraft.server.MinecraftServer;
-@@ -25,6 +29,10 @@ public final class PaperCommands {
-         COMMANDS.put("paper", new PaperCommand("paper"));
+@@ -28,6 +32,10 @@ public final class PaperCommands {
          COMMANDS.put("tps", new io.papermc.paper.threadedregions.commands.CommandServerHealth()); // Folia - region threading
+         //COMMANDS.put("restart", new RestartCommand("restart")); // from spigot // Folia - region threading
          COMMANDS.put("profiler", new io.papermc.paper.threadedregions.commands.CommandProfiler()); // Folia - region threading - profiler
 +        COMMANDS.put("silkmc", new SilkMCCommand());
 +        COMMANDS.put("tpsbar", new TpsBarCommand());

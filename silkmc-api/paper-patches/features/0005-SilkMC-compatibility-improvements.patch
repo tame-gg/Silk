@@ -5,7 +5,7 @@ Subject: [PATCH] SilkMC compatibility improvements
 
 
 diff --git a/src/main/java/io/papermc/paper/plugin/configuration/PluginMeta.java b/src/main/java/io/papermc/paper/plugin/configuration/PluginMeta.java
-index 0100108fd87268d225a60e51eaf87071b359ef6f..afe5b46b3b66304bb15afff0eb6283d372a0eba5 100644
+index 01e2086b907221511b2c0047d49ce5b6f48350d7..10a03f161b47c52392d5e1e49579133ef896bdca 100644
 --- a/src/main/java/io/papermc/paper/plugin/configuration/PluginMeta.java
 +++ b/src/main/java/io/papermc/paper/plugin/configuration/PluginMeta.java
 @@ -197,4 +197,10 @@ public interface PluginMeta extends Namespaced {

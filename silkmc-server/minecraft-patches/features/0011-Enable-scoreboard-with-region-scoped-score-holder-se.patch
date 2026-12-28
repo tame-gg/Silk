@@ -6,7 +6,7 @@ Subject: [PATCH] Enable /scoreboard with region-scoped score holder selectors
 
 diff --git a/gg/tame/silkmc/server/command/RegionScopedScoreHolders.java b/gg/tame/silkmc/server/command/RegionScopedScoreHolders.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..ea60c06382bf3182e096a0e6c6195e2b8aeda9f6
+index 0000000000000000000000000000000000000000..372874cfeca8e48368a2fc4e4732b4d154119e50
 --- /dev/null
 +++ b/gg/tame/silkmc/server/command/RegionScopedScoreHolders.java
 @@ -0,0 +1,90 @@
@@ -55,9 +55,9 @@ index 0000000000000000000000000000000000000000..ea60c06382bf3182e096a0e6c6195e2b
 +     *
 +     * @throws CommandSyntaxException if every match was an entity owned by another region
 +     */
-+    public static Collection<ScoreHolder> filterToRegion(
++    public static Collection<? extends ScoreHolder> filterToRegion(
 +        final CommandSourceStack source,
-+        final Collection<ScoreHolder> holders
++        final Collection<? extends ScoreHolder> holders
 +    ) throws CommandSyntaxException {
 +        List<ScoreHolder> kept = null;
 +        int skipped = 0;
@@ -101,23 +101,23 @@ index 0000000000000000000000000000000000000000..ea60c06382bf3182e096a0e6c6195e2b
 +    }
 +}
 diff --git a/net/minecraft/commands/Commands.java b/net/minecraft/commands/Commands.java
-index 27350f213bc6026eb818bd8ff6d221b30db6c3e4..f7539ebd927fcc52e48f7d54faa9e93a118f1789 100644
+index 4b80515f66d9b73dfb707074e4bc3ed018a33772..a283bd81aaae6fff71c053b6349322547c1983a6 100644
 --- a/net/minecraft/commands/Commands.java
 +++ b/net/minecraft/commands/Commands.java
-@@ -244,7 +244,7 @@ public class Commands {
-         RotateCommand.register(this.dispatcher);
-         SayCommand.register(this.dispatcher);
-         //ScheduleCommand.register(this.dispatcher); // Folia - region threading
--        //ScoreboardCommand.register(this.dispatcher, context); // Folia - region threading
-+        ScoreboardCommand.register(this.dispatcher, context); // SilkMC - region threading - scoreboard state is concurrent and score-holder selectors are region-scoped
-         SeedCommand.register(this.dispatcher, commandSelection != Commands.CommandSelection.INTEGRATED);
-         VersionCommand.register(this.dispatcher, commandSelection != Commands.CommandSelection.INTEGRATED);
-         SetBlockCommand.register(this.dispatcher, context);
+@@ -229,7 +229,7 @@ public class Commands {
+         RotateCommand.register(dispatcher);
+         SayCommand.register(dispatcher);
+         //ScheduleCommand.register(dispatcher); // Folia - region threading
+-        //ScoreboardCommand.register(dispatcher); // Folia - region threading
++        ScoreboardCommand.register(dispatcher); // SilkMC - region threading - scoreboard state is concurrent and score-holder selectors are region-scoped
+         SeedCommand.register(dispatcher, commandSelection != Commands.CommandSelection.INTEGRATED);
+         VersionCommand.register(dispatcher, commandSelection != Commands.CommandSelection.INTEGRATED);
+         SetBlockCommand.register(dispatcher);
 diff --git a/net/minecraft/commands/arguments/ScoreHolderArgument.java b/net/minecraft/commands/arguments/ScoreHolderArgument.java
-index 28d3c11aa8bc8ef99024617277ad56341b5d80a4..bfff20e4ae6a515ef21b4849fecf1799e9c8a255 100644
+index e4a2f7ae3aac83edaae9bd85ff01d119de4abb03..37d228e19a984b934517ee3d49994e72e7caadcf 100644
 --- a/net/minecraft/commands/arguments/ScoreHolderArgument.java
 +++ b/net/minecraft/commands/arguments/ScoreHolderArgument.java
-@@ -69,7 +69,9 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
+@@ -95,7 +95,9 @@ public class ScoreHolderArgument implements SerializableArgument<ScoreHolderArgu
          if (result.isEmpty()) {
              throw EntityArgument.NO_ENTITIES_FOUND.create();
          } else {

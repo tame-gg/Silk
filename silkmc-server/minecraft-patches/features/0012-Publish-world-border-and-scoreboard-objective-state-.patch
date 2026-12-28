@@ -5,7 +5,7 @@ Subject: [PATCH] Publish world border and scoreboard objective state safely
 
 
 diff --git a/net/minecraft/world/level/border/WorldBorder.java b/net/minecraft/world/level/border/WorldBorder.java
-index f1af23f700c731cea1951a7a219757d1f2188575..2b5672fa6da6395eebb87cd896d3317d85d43d19 100644
+index 943abf53b0dda33a6483405af5995bbe48266f7a..b5111a89353c041c809120ccf410d7c9c98cf63b 100644
 --- a/net/minecraft/world/level/border/WorldBorder.java
 +++ b/net/minecraft/world/level/border/WorldBorder.java
 @@ -26,16 +26,23 @@ public class WorldBorder extends SavedData {
@@ -13,7 +13,7 @@ index f1af23f700c731cea1951a7a219757d1f2188575..2b5672fa6da6395eebb87cd896d3317d
      );
      private final WorldBorder.Settings settings;
 -    private boolean initialized;
--    private final List<BorderChangeListener> listeners = Lists.newArrayList();
+-    private final List<BorderChangeListener> listeners = new ArrayList<>();
 -    private double damagePerBlock = 0.2;
 -    private double safeZone = 5.0;
 -    private int warningTime = 15;
@@ -42,7 +42,7 @@ index f1af23f700c731cea1951a7a219757d1f2188575..2b5672fa6da6395eebb87cd896d3317d
      public net.minecraft.server.level.@org.jspecify.annotations.Nullable ServerLevel world; // CraftBukkit
      // Folia - region threadeing - duplicates are checked by tick loop
  
-@@ -255,8 +262,9 @@ public class WorldBorder extends SavedData {
+@@ -259,8 +266,9 @@ public class WorldBorder extends SavedData {
      }
  
      public void addListener(final BorderChangeListener listener) {
@@ -55,7 +55,7 @@ index f1af23f700c731cea1951a7a219757d1f2188575..2b5672fa6da6395eebb87cd896d3317d
  
      public void removeListener(final BorderChangeListener listener) {
 diff --git a/net/minecraft/world/scores/Objective.java b/net/minecraft/world/scores/Objective.java
-index 64ea4741b7ed58fe7914b9431353abd1f658a935..d706a371b931ece6fbb2c2fbf4d324406ecd32ac 100644
+index ab620a3a674c30ee74e2319a9223cd6dbea6ffa4..9cb2495f7d157e8da6f344a20477ebc076258d6d 100644
 --- a/net/minecraft/world/scores/Objective.java
 +++ b/net/minecraft/world/scores/Objective.java
 @@ -22,6 +22,18 @@ public class Objective {
@@ -138,10 +138,10 @@ index ca434ce7702ab80daa402f0b0b913f0f3a5f5f43..2dd39ff4fb06d53c9afad3440fdaea98
      public boolean remove(final Objective objective) {
          return this.scores.remove(objective) != null;
 diff --git a/net/minecraft/world/scores/Scoreboard.java b/net/minecraft/world/scores/Scoreboard.java
-index 66fa7800a76e7cb591e79321264ade2ba8434d92..7b5432ea4831a80f833d4b307a4eb7bc1339fc31 100644
+index f7d51cbb2bdd022508f6cfd44d704245535febe4..f69c8d830181f6567aff1e3fbfa7b681190df3e6 100644
 --- a/net/minecraft/world/scores/Scoreboard.java
 +++ b/net/minecraft/world/scores/Scoreboard.java
-@@ -249,6 +249,12 @@ public class Scoreboard {
+@@ -248,6 +248,12 @@ public class Scoreboard {
  
      public void removeObjective(final Objective objective) {
          this.silk$writeLocked(() -> { // SilkMC - region threading
@@ -154,7 +154,7 @@ index 66fa7800a76e7cb591e79321264ade2ba8434d92..7b5432ea4831a80f833d4b307a4eb7bc
          this.objectivesByName.remove(objective.getName());
  
          for (DisplaySlot value : DisplaySlot.values()) {
-@@ -266,6 +272,10 @@ public class Scoreboard {
+@@ -265,6 +271,10 @@ public class Scoreboard {
              playerScore.remove(objective);
          }
  
