@@ -5,14 +5,14 @@ Subject: [PATCH] Restore Bukkit scoreboard API under region threading
 
 
 diff --git a/net/minecraft/server/ServerScoreboard.java b/net/minecraft/server/ServerScoreboard.java
-index 3c1d3c873e857a16ed33dcd77ab937017256776c..9a1c4f6c9534f100e5c61919359183f751be467a 100644
+index 2a180ff28f80c29b2f9be006581268c00a65cc21..c504bee32dbcd1ddaff9a04b0bcfa2dd16ea50a1 100644
 --- a/net/minecraft/server/ServerScoreboard.java
 +++ b/net/minecraft/server/ServerScoreboard.java
 @@ -26,8 +26,10 @@ import org.jspecify.annotations.Nullable;
  
  public class ServerScoreboard extends Scoreboard {
      private final MinecraftServer server;
--    private final Set<Objective> trackedObjectives = Sets.newHashSet();
+-    private final Set<Objective> trackedObjectives = new HashSet<>();
 -    private boolean dirty;
 +    // SilkMC start - region threading - tracked objectives are consulted on every score change from any region
 +    private final Set<Objective> trackedObjectives = java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -21,7 +21,7 @@ index 3c1d3c873e857a16ed33dcd77ab937017256776c..9a1c4f6c9534f100e5c61919359183f7
  
      public ServerScoreboard(final MinecraftServer server) {
          this.server = server;
-@@ -296,24 +298,33 @@ public class ServerScoreboard extends Scoreboard {
+@@ -298,24 +300,33 @@ public class ServerScoreboard extends Scoreboard {
          return count;
      }
  
@@ -64,10 +64,10 @@ index 3c1d3c873e857a16ed33dcd77ab937017256776c..9a1c4f6c9534f100e5c61919359183f7
              if (serverPlayer.getBukkitEntity().getScoreboard().getHandle() == this) {
                  serverPlayer.connection.send(packet);
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index b67fe786601a4352e650954048f5bdf72632f047..c41caebe868f5c5ebb2989b3b3a06efe1b40b87e 100644
+index 7cb3bb28a1b0a4db535435595b11ec7fbde7e3a2..e1491bfa5ebba479db34c5fc4ac97c96b703bc4d 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -3238,7 +3238,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -3214,7 +3214,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
                  ServerLevel.this.getWaypointManager().untrackWaypoint(waypoint);
              }
  
@@ -77,10 +77,10 @@ index b67fe786601a4352e650954048f5bdf72632f047..c41caebe868f5c5ebb2989b3b3a06efe
  
          @Override
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index e60043f563c571dffb53220d247d84b3bd1342ce..7ab6b74f45509b488fb61bb87269343f3369fd92 100644
+index bb2ec9ec8545e89ab0ed2f8d1f144d792a33e723..eb506e51ee26c0caea6f02084e0841ab0709d4f7 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -274,7 +274,12 @@ public abstract class PlayerList {
+@@ -273,7 +273,12 @@ public abstract class PlayerList {
          this.sendPlayerPermissionLevel(player);
          player.getStats().markAllDirty();
          player.getRecipeBook().sendInitialRecipeBook(player);
@@ -94,7 +94,7 @@ index e60043f563c571dffb53220d247d84b3bd1342ce..7ab6b74f45509b488fb61bb87269343f
          this.server.invalidateStatus();
          MutableComponent component;
          if (player.getGameProfile().name().equalsIgnoreCase(oldName)) {
-@@ -380,7 +385,7 @@ public abstract class PlayerList {
+@@ -381,7 +386,7 @@ public abstract class PlayerList {
          // Paper start - Configurable player collision; Add to collideRule team if needed
          final net.minecraft.world.scores.Scoreboard scoreboard = this.getServer().getLevel(Level.OVERWORLD).getScoreboard();
          final PlayerTeam collideRuleTeam = scoreboard.getPlayerTeam(this.collideRuleTeamName);
@@ -103,23 +103,23 @@ index e60043f563c571dffb53220d247d84b3bd1342ce..7ab6b74f45509b488fb61bb87269343f
              scoreboard.addPlayerToTeam(player.getScoreboardName(), collideRuleTeam);
          }
          // Paper end - Configurable player collision
-@@ -519,7 +524,7 @@ public abstract class PlayerList {
+@@ -520,7 +525,7 @@ public abstract class PlayerList {
          // CraftBukkit end
  
          // Paper start - Configurable player collision; Remove from collideRule team if needed
 -        if (false && this.collideRuleTeamName != null) { // Folia - region threading
 +        if (this.collideRuleTeamName != null) { // SilkMC - region threading - team mutation is thread-safe again
              final net.minecraft.world.scores.Scoreboard scoreBoard = this.server.getLevel(Level.OVERWORLD).getScoreboard();
-             final PlayerTeam team = scoreBoard.getPlayersTeam(this.collideRuleTeamName);
+             final PlayerTeam team = scoreBoard.getPlayerTeam(this.collideRuleTeamName);
              if (player.getTeam() == team && team != null) {
-@@ -1190,7 +1195,7 @@ public abstract class PlayerList {
-         // CraftBukkit end
+@@ -1209,7 +1214,7 @@ public abstract class PlayerList {
+         }
  
          // Paper start - Configurable player collision; Remove collideRule team if it exists
 -        if (false && this.collideRuleTeamName != null) { // Folia - region threading
 +        if (this.collideRuleTeamName != null) { // SilkMC - region threading - team mutation is thread-safe again
              final net.minecraft.world.scores.Scoreboard scoreboard = this.getServer().getLevel(Level.OVERWORLD).getScoreboard();
-             final PlayerTeam team = scoreboard.getPlayersTeam(this.collideRuleTeamName);
+             final PlayerTeam team = scoreboard.getPlayerTeam(this.collideRuleTeamName);
              if (team != null) scoreboard.removePlayerTeam(team);
 diff --git a/net/minecraft/world/scores/PlayerScores.java b/net/minecraft/world/scores/PlayerScores.java
 index 1261101fe5b3f82fdc931c01ad1bc5f2202f0c4e..ca434ce7702ab80daa402f0b0b913f0f3a5f5f43 100644
@@ -135,14 +135,14 @@ index 1261101fe5b3f82fdc931c01ad1bc5f2202f0c4e..ca434ce7702ab80daa402f0b0b913f0f
      public @Nullable Score get(final Objective objective) {
          return this.scores.get(objective);
 diff --git a/net/minecraft/world/scores/PlayerTeam.java b/net/minecraft/world/scores/PlayerTeam.java
-index 2bdbb8451974f0b8d6e94d390ac735f4ccffd954..bb8b936e55ad0949779fd67d716d9898ed330314 100644
+index 0c4954af8e457ae76b2acafa432d1bcc6c30b312..2886b17046ecf43184e5000c5912d18e7ea91381 100644
 --- a/net/minecraft/world/scores/PlayerTeam.java
 +++ b/net/minecraft/world/scores/PlayerTeam.java
 @@ -25,16 +25,18 @@ public class PlayerTeam extends Team {
      private static final byte BIT_SEE_INVISIBLES = 2;
      private final Scoreboard scoreboard;
      private final String name;
--    private final Set<String> players = Sets.newHashSet();
+-    private final Set<String> players = new HashSet<>();
 -    private Component displayName;
 -    private Component playerPrefix = CommonComponents.EMPTY;
 -    private Component playerSuffix = CommonComponents.EMPTY;
@@ -189,10 +189,10 @@ index ef308f9a5fe6e768c6299fe39461b881c87f817a..04d1d6862e5f787a5a4aab2391357747
      public Score() {
      }
 diff --git a/net/minecraft/world/scores/Scoreboard.java b/net/minecraft/world/scores/Scoreboard.java
-index 4a15851bda30c918c58c96d2cb98b74f30db396c..66fa7800a76e7cb591e79321264ade2ba8434d92 100644
+index e05b67283d58d2c07e2e1887b2d33b969f27cd14..f7d51cbb2bdd022508f6cfd44d704245535febe4 100644
 --- a/net/minecraft/world/scores/Scoreboard.java
 +++ b/net/minecraft/world/scores/Scoreboard.java
-@@ -30,15 +30,43 @@ import org.slf4j.Logger;
+@@ -29,15 +29,43 @@ import org.slf4j.Logger;
  public class Scoreboard {
      public static final String HIDDEN_SCORE_PREFIX = "#";
      private static final Logger LOGGER = LogUtils.getLogger();
@@ -243,7 +243,7 @@ index 4a15851bda30c918c58c96d2cb98b74f30db396c..66fa7800a76e7cb591e79321264ade2b
      }
  
      public Objective addObjective(
-@@ -49,15 +77,19 @@ public class Scoreboard {
+@@ -48,15 +76,19 @@ public class Scoreboard {
          final boolean displayAutoUpdate,
          final @Nullable NumberFormat numberFormat
      ) {
@@ -257,7 +257,7 @@ index 4a15851bda30c918c58c96d2cb98b74f30db396c..66fa7800a76e7cb591e79321264ade2b
 +            }
  
 -        Objective objective = new Objective(this, name, criteria, displayName, renderType, displayAutoUpdate, numberFormat);
--        this.objectivesByCriteria.computeIfAbsent(criteria, k -> Lists.newArrayList()).add(objective);
+-        this.objectivesByCriteria.computeIfAbsent(criteria, k -> new ArrayList<>()).add(objective);
 -        this.objectivesByName.put(name, objective);
 -        this.onObjectiveAdded(objective);
 -        return objective;
@@ -271,7 +271,7 @@ index 4a15851bda30c918c58c96d2cb98b74f30db396c..66fa7800a76e7cb591e79321264ade2b
      }
  
      public final void forAllObjectives(final ObjectiveCriteria criteria, final ScoreHolder name, final Consumer<ScoreAccess> operation) {
-@@ -194,6 +226,7 @@ public class Scoreboard {
+@@ -193,6 +225,7 @@ public class Scoreboard {
      }
  
      public void resetSinglePlayerScore(final ScoreHolder player, final Objective objective) {
@@ -279,7 +279,7 @@ index 4a15851bda30c918c58c96d2cb98b74f30db396c..66fa7800a76e7cb591e79321264ade2b
          PlayerScores scores = this.playerScores.get(player.getScoreboardName());
          if (scores != null) {
              boolean hasRemoved = scores.remove(objective);
-@@ -206,6 +239,7 @@ public class Scoreboard {
+@@ -205,6 +238,7 @@ public class Scoreboard {
                  this.onPlayerScoreRemoved(player, objective);
              }
          }
@@ -287,7 +287,7 @@ index 4a15851bda30c918c58c96d2cb98b74f30db396c..66fa7800a76e7cb591e79321264ade2b
      }
  
      public Object2IntMap<Objective> listPlayerScores(final ScoreHolder player) {
-@@ -214,6 +248,7 @@ public class Scoreboard {
+@@ -213,6 +247,7 @@ public class Scoreboard {
      }
  
      public void removeObjective(final Objective objective) {
@@ -295,7 +295,7 @@ index 4a15851bda30c918c58c96d2cb98b74f30db396c..66fa7800a76e7cb591e79321264ade2b
          this.objectivesByName.remove(objective.getName());
  
          for (DisplaySlot value : DisplaySlot.values()) {
-@@ -232,10 +267,17 @@ public class Scoreboard {
+@@ -231,10 +266,17 @@ public class Scoreboard {
          }
  
          this.onObjectiveRemoved(objective);
@@ -314,7 +314,7 @@ index 4a15851bda30c918c58c96d2cb98b74f30db396c..66fa7800a76e7cb591e79321264ade2b
      }
  
      public @Nullable Objective getDisplayObjective(final DisplaySlot slot) {
-@@ -243,23 +285,28 @@ public class Scoreboard {
+@@ -242,23 +284,28 @@ public class Scoreboard {
      }
  
      public @Nullable PlayerTeam getPlayerTeam(final String name) {
@@ -355,9 +355,9 @@ index 4a15851bda30c918c58c96d2cb98b74f30db396c..66fa7800a76e7cb591e79321264ade2b
  
          for (String player : team.getPlayers()) {
 @@ -267,34 +314,45 @@ public class Scoreboard {
-         }
  
          this.onTeamRemoved(team);
+         team.getPlayers().clear(); // Paper - Clear scoreboard team entries on unregister
 +        }); // SilkMC - region threading
      }
  

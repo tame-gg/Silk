@@ -5,7 +5,7 @@ Subject: [PATCH] Restore team, teammsg, trigger, tag and bossbar commands
 
 
 diff --git a/gg/tame/silkmc/server/command/RegionScopedScoreHolders.java b/gg/tame/silkmc/server/command/RegionScopedScoreHolders.java
-index ea60c06382bf3182e096a0e6c6195e2b8aeda9f6..9439c400c97a216ff6aa06cdacc99fd721276c34 100644
+index 372874cfeca8e48368a2fc4e4732b4d154119e50..868ca4f2813ab8609837d0fda0f520c95835d7b5 100644
 --- a/gg/tame/silkmc/server/command/RegionScopedScoreHolders.java
 +++ b/gg/tame/silkmc/server/command/RegionScopedScoreHolders.java
 @@ -38,6 +38,66 @@ public final class RegionScopedScoreHolders {
@@ -93,48 +93,48 @@ index ea60c06382bf3182e096a0e6c6195e2b8aeda9f6..9439c400c97a216ff6aa06cdacc99fd7
      }
  }
 diff --git a/net/minecraft/commands/Commands.java b/net/minecraft/commands/Commands.java
-index f7539ebd927fcc52e48f7d54faa9e93a118f1789..dd3be6c612d8705808f4e4a1553c3195f17f8d78 100644
+index a283bd81aaae6fff71c053b6349322547c1983a6..39b3a46feb768272405cde87b39f62c76367c049 100644
 --- a/net/minecraft/commands/Commands.java
 +++ b/net/minecraft/commands/Commands.java
-@@ -200,7 +200,7 @@ public class Commands {
-         AdvancementCommands.register(this.dispatcher);
-         AttributeCommand.register(this.dispatcher, context);
-         ExecuteCommand.register(this.dispatcher, context);
--        //BossBarCommands.register(this.dispatcher, context); // Folia - region threading - TODO
-+        BossBarCommands.register(this.dispatcher, context); // SilkMC - region threading - boss bar state is concurrent and player targets are resolved on the global region
-         ClearInventoryCommands.register(this.dispatcher, context);
-         //CloneCommands.register(this.dispatcher, context); // Folia - region threading - TODO
-         //ComputeCommand.register(this.dispatcher, context); // Folia - region threading - TODO
-@@ -255,16 +255,16 @@ public class Commands {
-         StopSoundCommand.register(this.dispatcher);
-         StopwatchCommand.register(this.dispatcher);
-         SummonCommand.register(this.dispatcher, context);
--        //TagCommand.register(this.dispatcher); // Folia - region threading - TODO later
--        //TeamCommand.register(this.dispatcher, context); // Folia - region threading - TODO later
--        //TeamMsgCommand.register(this.dispatcher); // Folia - region threading - TODO later
-+        TagCommand.register(this.dispatcher); // SilkMC - region threading - entity targets are region-scoped
-+        TeamCommand.register(this.dispatcher, context); // SilkMC - region threading - team state is concurrent and score-holder selectors are region-scoped
-+        TeamMsgCommand.register(this.dispatcher); // SilkMC - region threading - reads team membership by name and writes only to connections, like chat
-         TeleportCommand.register(this.dispatcher);
-         TellRawCommand.register(this.dispatcher, context);
-         //TestCommand.register(this.dispatcher, context); // Folia - region threading
-         //TickCommand.register(this.dispatcher); // Folia - region threading - TODO later
-         TimeCommand.register(this.dispatcher, context);
-         TitleCommand.register(this.dispatcher, context);
--        //TriggerCommand.register(this.dispatcher); // Folia - region threading - TODO later
-+        TriggerCommand.register(this.dispatcher); // SilkMC - region threading - only touches the executing player's own scores
-         WaypointCommand.register(this.dispatcher, context);
-         WeatherCommand.register(this.dispatcher);
-         WorldBorderCommand.register(this.dispatcher);
+@@ -181,7 +181,7 @@ public class Commands {
+         AdvancementCommands.register(dispatcher);
+         AttributeCommand.register(dispatcher);
+         ExecuteCommand.register(dispatcher);
+-        //BossBarCommands.register(dispatcher); // Folia - region threading - TODO
++        BossBarCommands.register(dispatcher); // SilkMC - region threading - boss bar state is concurrent and player targets are resolved on the global region
+         ClearInventoryCommands.register(dispatcher);
+         //CloneCommands.register(dispatcher); // Folia - region threading - TODO
+         //ComputeCommand.register(dispatcher); // Folia - region threading - TODO
+@@ -240,16 +240,16 @@ public class Commands {
+         StopSoundCommand.register(dispatcher);
+         StopwatchCommand.register(dispatcher);
+         SummonCommand.register(dispatcher);
+-        //TagCommand.register(dispatcher); // Folia - region threading - TODO later
+-        //TeamCommand.register(dispatcher); // Folia - region threading - TODO later
+-        //TeamMsgCommand.register(dispatcher); // Folia - region threading - TODO later
++        TagCommand.register(dispatcher); // SilkMC - region threading - entity targets are region-scoped
++        TeamCommand.register(dispatcher); // SilkMC - region threading - team state is concurrent and score-holder selectors are region-scoped
++        TeamMsgCommand.register(dispatcher); // SilkMC - region threading - reads team membership by name and writes only to connections, like chat
+         TeleportCommand.register(dispatcher);
+         TellRawCommand.register(dispatcher);
+         //TestCommand.register(dispatcher); // Folia - region threading
+         //TickCommand.register(dispatcher); // Folia - region threading - TODO later
+         TimeCommand.register(dispatcher);
+         TitleCommand.register(dispatcher);
+-        //TriggerCommand.register(dispatcher); // Folia - region threading - TODO later
++        TriggerCommand.register(dispatcher); // SilkMC - region threading - only touches the executing player's own scores
+         WaypointCommand.register(dispatcher);
+         WeatherCommand.register(dispatcher);
+         WorldBorderCommand.register(dispatcher);
 diff --git a/net/minecraft/server/bossevents/CustomBossEvents.java b/net/minecraft/server/bossevents/CustomBossEvents.java
-index fb55ed68a1f8470b551030a27ca2656555c93d9e..dcf6e0a603f3975978ad5a7b4868650664bc4977 100644
+index c712ccfeb608e7d6fad5f18e957b5fc449eac3cb..d3355922f2c1062c5deb19ea7ba065b8ac34606b 100644
 --- a/net/minecraft/server/bossevents/CustomBossEvents.java
 +++ b/net/minecraft/server/bossevents/CustomBossEvents.java
 @@ -26,7 +26,9 @@ public class CustomBossEvents extends SavedData {
      public static final SavedDataType<CustomBossEvents> TYPE = new SavedDataType<>(
          Identifier.withDefaultNamespace("custom_boss_events"), CustomBossEvents::new, CODEC, DataFixTypes.SAVED_DATA_CUSTOM_BOSS_EVENTS
      );
--    private final Map<Identifier, CustomBossEvent> events = Maps.newHashMap();
+-    private final Map<Identifier, CustomBossEvent> events = new HashMap<>();
 +    // SilkMC - region threading - /bossbar and the Bukkit API reach this registry from any region
 +    // thread; creation and removal must not corrupt it or race a concurrent lookup.
 +    private final Map<Identifier, CustomBossEvent> events = new java.util.concurrent.ConcurrentHashMap<>();
@@ -142,27 +142,24 @@ index fb55ed68a1f8470b551030a27ca2656555c93d9e..dcf6e0a603f3975978ad5a7b48686506
      public @Nullable CustomBossEvent get(final Identifier id) {
          return this.events.get(id);
 diff --git a/net/minecraft/server/commands/TagCommand.java b/net/minecraft/server/commands/TagCommand.java
-index 25825d09a219afd38ffd49d87aa4da6675b8bf4e..de1112edd56bbb70ca6f4dfa4c598b9f77b2177a 100644
+index 86115931074f575b8a9b9a9ba28e4c8ec76dfabf..2cb2e8bc630314d5ae90f0d73dbb3ba610f84a41 100644
 --- a/net/minecraft/server/commands/TagCommand.java
 +++ b/net/minecraft/server/commands/TagCommand.java
-@@ -49,24 +49,36 @@ public class TagCommand {
+@@ -59,7 +59,7 @@ public class TagCommand {
                              Commands.literal("add")
                                  .then(
-                                     Commands.argument("name", StringArgumentType.word())
--                                        .executes(c -> addTag(c.getSource(), EntityArgument.getEntities(c, "targets"), StringArgumentType.getString(c, "name")))
-+                                        .executes(c -> addTag(c.getSource(), silkTargets(c), StringArgumentType.getString(c, "name")))
+                                     Commands.argument("name", StringArgument.word())
+-                                        .executes(c -> addTag(c.getSource(), EntityArgument.getEntities(c, "targets"), StringArgument.getString(c, "name")))
++                                        .executes(c -> addTag(c.getSource(), silkTargets(c), StringArgument.getString(c, "name")))
                                  )
                          )
                          .then(
-                             Commands.literal("remove")
+@@ -67,16 +67,29 @@ public class TagCommand {
                                  .then(
-                                     Commands.argument("name", StringArgumentType.word())
--                                        .suggests((c, p) -> SharedSuggestionProvider.suggest(getTags(EntityArgument.getEntities(c, "targets")), p))
-+                                        .suggests((c, p) -> SharedSuggestionProvider.suggest(getTags(silkTargets(c)), p))
-                                         .executes(
--                                            c -> removeTag(c.getSource(), EntityArgument.getEntities(c, "targets"), StringArgumentType.getString(c, "name"))
-+                                            c -> removeTag(c.getSource(), silkTargets(c), StringArgumentType.getString(c, "name"))
-                                         )
+                                     Commands.argument("name", StringArgument.word())
+                                         .suggests(suggestEntityTags())
+-                                        .executes(c -> removeTag(c.getSource(), EntityArgument.getEntities(c, "targets"), StringArgument.getString(c, "name")))
++                                        .executes(c -> removeTag(c.getSource(), silkTargets(c), StringArgument.getString(c, "name")))
                                  )
                          )
 -                        .then(Commands.literal("list").executes(c -> listTags(c.getSource(), EntityArgument.getEntities(c, "targets"))))
@@ -183,11 +180,15 @@ index 25825d09a219afd38ffd49d87aa4da6675b8bf4e..de1112edd56bbb70ca6f4dfa4c598b9f
 +    }
 +    // SilkMC end - region threading
 +
-     private static Collection<String> getTags(final Collection<? extends Entity> entities) {
-         Set<String> result = new HashSet<>();
+     private static Stream<String> getTags(final Stream<? extends Entity> entities) {
+-        return entities.<String>flatMap(e -> e.entityTags().stream()).distinct();
++        return entities.filter(ca.spottedleaf.moonrise.common.util.TickThread::isTickThreadFor).<String>flatMap( // SilkMC - region threading - as silkTargets
++            e -> e.entityTags().stream()).distinct();
+     }
  
+     private static int addTag(final CommandSourceStack source, final Collection<? extends Entity> targets, final String name) throws CommandSyntaxException {
 diff --git a/net/minecraft/server/commands/TeamCommand.java b/net/minecraft/server/commands/TeamCommand.java
-index 69fee3d5ac8e02a66892122c6f9b18435dcdec05..003aeb18c7118eda7f171139459b5dbc1f916aff 100644
+index 0b73218cc3a3a0bdfe60ee742a29e3cb4f39c3a1..a5665f9a3a21310b178867da47927a590b056923 100644
 --- a/net/minecraft/server/commands/TeamCommand.java
 +++ b/net/minecraft/server/commands/TeamCommand.java
 @@ -429,11 +429,20 @@ public class TeamCommand {
@@ -215,14 +216,14 @@ index 69fee3d5ac8e02a66892122c6f9b18435dcdec05..003aeb18c7118eda7f171139459b5dbc
          source.sendSuccess(() -> Component.translatable("commands.team.add.success", team.getFormattedDisplayName()), true);
          return scoreboard.getPlayerTeams().size();
 diff --git a/net/minecraft/server/level/ServerBossEvent.java b/net/minecraft/server/level/ServerBossEvent.java
-index f1c8e45fdc4d7c70c4c5c6d4d6533364b74dba97..d5506e178ad886a45629e7f50bf4e32bc2f05f29 100644
+index 9b13f0614c71b1822a52642cbacde0b3b262cf5a..322b1463381ab6c91bbc18a76901151aea664500 100644
 --- a/net/minecraft/server/level/ServerBossEvent.java
 +++ b/net/minecraft/server/level/ServerBossEvent.java
 @@ -13,9 +13,15 @@ import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
  import net.minecraft.world.BossEvent;
  
  public class ServerBossEvent extends BossEvent {
--    private final Set<ServerPlayer> players = Sets.newHashSet();
+-    private final Set<ServerPlayer> players = new HashSet<>();
 +    // SilkMC start - region threading - plugins add and remove players through the Bukkit BossBar API
 +    // from any region thread while another thread broadcasts an update, so the member set must tolerate
 +    // concurrent mutation during iteration. A concurrent set also keeps add/remove atomic, which the

@@ -4,3 +4,10 @@
 #
 # Start with this file empty and add patterns only after investigating
 # the corresponding log output.
+
+# ProtocolLib 5.4.0 detects Spigot by the class org.spigotmc.SpigotConfig, which Paper 26.4 removed, and
+# prints this banner because it turned its update checker off. Packet handling is not affected.
+ERROR\]: \*{75}$
+ERROR\]: \*\*\* WARNING +\*\*\*$
+ERROR\]: \*\*\* ProtocolLib is unable to check for updates\. +\*\*\*$
+ERROR\]: \*\*\* You are likely not using a supported version \(Such as CraftBukkit\)\. +\*\*\*$
